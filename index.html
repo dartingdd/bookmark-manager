@@ -31,6 +31,13 @@
     </div>
   </form>
 
+  <div class="data-actions">
+    <button type="button" id="export-btn">Export</button>
+    <button type="button" id="import-btn">Import</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+  </div>
+  <p id="import-status" class="import-status" role="status"></p>
+
   <div class="field search-field">
     <label for="search">Search</label>
     <input type="search" id="search" placeholder="Filter by title, URL, or tag">

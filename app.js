@@ -202,4 +202,90 @@ list.addEventListener('click', (event) => {
 
 search.addEventListener('input', renderBookmarks);
 
+const exportBtn = document.getElementById('export-btn');
+const importBtn = document.getElementById('import-btn');
+const importFile = document.getElementById('import-file');
+const importStatus = document.getElementById('import-status');
+
+function exportBookmarks() {
+  const json = JSON.stringify(getBookmarks(), null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `bookmarks-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+// Turns one entry from an imported file into a clean bookmark, or null if it's unusable.
+function normalizeImported(entry) {
+  if (!entry || typeof entry.url !== 'string' || !entry.url.trim()) return null;
+
+  const tags = Array.isArray(entry.tags)
+    ? entry.tags
+        .filter((tag) => typeof tag === 'string')
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0)
+    : [];
+
+  return {
+    id: generateId(),
+    url: entry.url.trim(),
+    title: typeof entry.title === 'string' ? entry.title : '',
+    tags,
+  };
+}
+
+function importBookmarks(data) {
+  if (!Array.isArray(data)) {
+    throw new Error('File must contain a list of bookmarks.');
+  }
+
+  const bookmarks = getBookmarks();
+  const knownUrls = new Set(bookmarks.map((b) => b.url));
+  let added = 0;
+  let skipped = 0;
+
+  data.forEach((entry) => {
+    const bookmark = normalizeImported(entry);
+    if (!bookmark || knownUrls.has(bookmark.url)) {
+      skipped++;
+      return;
+    }
+    knownUrls.add(bookmark.url);
+    bookmarks.push(bookmark);
+    added++;
+  });
+
+  saveBookmarks(bookmarks);
+  renderBookmarks();
+  return { added, skipped };
+}
+
+exportBtn.addEventListener('click', exportBookmarks);
+
+importBtn.addEventListener('click', () => importFile.click());
+
+importFile.addEventListener('change', async () => {
+  const file = importFile.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    const { added, skipped } = importBookmarks(data);
+    importStatus.textContent = `Imported ${added} bookmark(s), skipped ${skipped}.`;
+    importStatus.classList.remove('error');
+  } catch (error) {
+    importStatus.textContent = `Import failed: ${error.message}`;
+    importStatus.classList.add('error');
+  } finally {
+    // Reset so picking the same file again still fires "change".
+    importFile.value = '';
+  }
+});
+
 renderBookmarks();

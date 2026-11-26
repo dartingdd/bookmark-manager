@@ -149,3 +149,33 @@ button:hover {
 .bookmark-actions .delete-btn:hover {
   background: #b91c1c;
 }
+
+.data-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.data-actions button {
+  flex: 1;
+  background: #e5e7eb;
+  color: #222;
+}
+
+.data-actions button:hover {
+  background: #d1d5db;
+}
+
+.import-status {
+  font-size: 0.85rem;
+  color: #15803d;
+  margin: 0.5rem 0 0;
+}
+
+.import-status:empty {
+  display: none;
+}
+
+.import-status.error {
+  color: #b91c1c;
+}
